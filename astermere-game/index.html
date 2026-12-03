@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#172d2a">
+  <meta name="description" content="Aster mere — game simulasi desa, pertanian, eksplorasi, dan apotek ramuan yang bisa dimainkan langsung di browser.">
+  <title>Aster mere — The Verdant Remedy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Aster mere beranda">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40"><path d="M20 34C7 29 5 17 13 8c5 5 7 10 7 15C22 13 28 8 34 7c2 12-3 22-14 27Z"/><path d="M20 35c-1-9 2-17 10-24"/></svg>
+        </span>
+        <span class="brand-copy"><strong>ASTER MERE</strong><small>THE VERDANT REMEDY</small></span>
+      </a>
+
+      <div class="topbar-center">
+        <div class="season-chip"><span class="season-dot"></span><span id="seasonLabel">MUSIM SEMI</span></div>
+        <div class="date-clock"><span id="dayLabel">Hari 01</span><span class="clock-divider"></span><strong id="timeLabel">07:00</strong></div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="weather-chip"><span id="weatherIcon">☀</span><span id="weatherLabel">Cerah</span></div>
+        <div class="coin-chip"><span class="coin-icon">✦</span><strong id="moneyLabel">120</strong><small>G</small></div>
+        <button class="icon-button" id="saveButton" title="Simpan permainan" aria-label="Simpan permainan">
+          <svg viewBox="0 0 24 24"><path d="M5 4h12l3 3v13H4V4h1Z"/><path d="M8 4v6h8V4M8 20v-7h8v7"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-layout">
+      <aside class="left-panel panel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">CATATAN PENJELAJAH</span><h2>Hari ini</h2></div>
+          <span class="heading-spark">✧</span>
+        </div>
+
+        <section class="player-card">
+          <div class="player-avatar" aria-hidden="true">
+            <div class="avatar-hair"></div><div class="avatar-face"></div><div class="avatar-scarf"></div>
+          </div>
+          <div class="player-meta"><strong>Penjaga Aster</strong><span>Apoteker muda</span></div>
+          <span class="level-pill">LV. 1</span>
+          <div class="energy-block">
+            <div class="energy-label"><span>ENERGI</span><strong id="energyText">100 / 100</strong></div>
+            <div class="energy-track"><span id="energyFill"></span></div>
+          </div>
+        </section>
+
+        <section class="side-section objective-section">
+          <div class="section-title-row"><h3>Prioritas</h3><span class="tiny-leaf">❧</span></div>
+          <div id="objectiveCard" class="objective-card">
+            <span class="objective-kicker">LANGKAH PERTAMA</span>
+            <strong>Kumpulkan bahan alam</strong>
+            <p>Jelajahi sekitar desa dan cari tanaman liar untuk ramuan pertamamu.</p>
+            <div class="objective-progress"><span id="objectiveProgress"></span></div>
+            <small id="objectiveProgressText">0 / 3 bahan</small>
+          </div>
+        </section>
+
+        <section class="side-section quick-inventory">
+          <div class="section-title-row"><h3>Kantong</h3><button class="text-button" data-tab="inventory">Semua <span>↗</span></button></div>
+          <div id="quickInventory" class="quick-items"></div>
+        </section>
+
+        <section class="side-tip">
+          <span class="tip-icon">✧</span>
+          <div><strong>Petunjuk kecil</strong><p id="tipText">Tekan E di dekat tanaman liar untuk mengumpulkan bahan.</p></div>
+        </section>
+      </aside>
+
+      <section class="game-column">
+        <div class="world-frame">
+          <div class="world-topline">
+            <div class="location-label"><span class="location-pin">⌖</span><div><strong id="locationName">Lembah Aster</strong><small id="locationSub">Desa yang tumbuh di antara bukit</small></div></div>
+            <div class="world-controls"><span class="control-hint"><kbd>WASD</kbd> Bergerak</span><span class="control-hint"><kbd>E</kbd> Interaksi</span></div>
+          </div>
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas id="gameCanvas" width="960" height="600" aria-label="Dunia game Aster Mere"></canvas>
+            <div class="canvas-vignette" aria-hidden="true"></div>
+            <div class="toast" id="toast" role="status" aria-live="polite"></div>
+            <div class="interaction-prompt" id="interactionPrompt"><kbd>E</kbd><span id="promptText">Berinteraksi</span></div>
+            <div class="day-overlay" id="dayOverlay"><div class="day-overlay-card"><span class="eyebrow">ASTER MERE</span><strong id="dayOverlayTitle">Hari baru dimulai</strong><p id="dayOverlayText">Kabut pagi perlahan terangkat dari lembah.</p><button id="dayOverlayButton" class="primary-button">Lanjutkan perjalanan <span>→</span></button></div></div>
+            <div class="touch-controls" id="touchControls" aria-label="Kontrol gerak layar sentuh">
+              <div class="dpad">
+                <button data-dir="up" aria-label="Atas">▲</button>
+                <button data-dir="left" aria-label="Kiri">◀</button>
+                <button data-dir="down" aria-label="Bawah">▼</button>
+                <button data-dir="right" aria-label="Kanan">▶</button>
+              </div>
+              <button class="touch-action" id="touchAction">E<br><small>AKSI</small></button>
+            </div>
+          </div>
+          <div class="hotbar" id="hotbar">
+            <div class="hotbar-label"><span>PERALATAN</span><small>Pilih slot</small></div>
+            <button class="hotbar-slot selected" data-slot="0"><span class="slot-key">1</span><span class="slot-icon">⌁</span><strong>Cangkul</strong><small>Olah tanah</small></button>
+            <button class="hotbar-slot" data-slot="1"><span class="slot-key">2</span><span class="slot-icon">✿</span><strong>Benih</strong><small id="seedCount">5 tersisa</small></button>
+            <button class="hotbar-slot" data-slot="2"><span class="slot-key">3</span><span class="slot-icon">♧</span><strong>Penyiram</strong><small>Basahi tanaman</small></button>
+            <button class="hotbar-slot" data-slot="3"><span class="slot-key">4</span><span class="slot-icon">✧</span><strong>Panen</strong><small>Ambil hasil</small></button>
+            <div class="hotbar-spacer"></div>
+            <div class="hotbar-help"><kbd>1–4</kbd><span>ganti alat</span><kbd>Shift</kbd><span>jalan cepat</span></div>
+          </div>
+        </div>
+        <div class="bottom-note"><span class="note-dot"></span><span id="ambientText">Angin lembah membawa aroma bunga liar.</span><span class="bottom-note-right">PROGRES TERSIMPAN OTOMATIS</span></div>
+      </section>
+
+      <aside class="right-panel panel">
+        <div class="right-tabs" role="tablist" aria-label="Panel informasi">
+          <button class="right-tab active" data-tab="journal" role="tab" aria-selected="true">Jurnal</button>
+          <button class="right-tab" data-tab="inventory" role="tab" aria-selected="false">Tas</button>
+          <button class="right-tab" data-tab="map" role="tab" aria-selected="false">Peta</button>
+        </div>
+        <div class="tab-content" id="journalTab">
+          <div class="panel-heading compact"><div><span class="eyebrow">JALAN CERITA</span><h2>Jurnal desa</h2></div><span class="journal-mark">✎</span></div>
+          <div class="journal-intro"><p>Desa Aster pernah dikenal karena apoteknya. Kini, satu per satu penduduk mulai kehilangan harapan.</p></div>
+          <div class="section-title-row quest-title"><h3>Permintaan warga</h3><span id="questCount" class="count-pill">0 aktif</span></div>
+          <div id="questList" class="quest-list"></div>
+          <div class="journal-divider"></div>
+          <div class="section-title-row"><h3>Kenangan</h3><span class="tiny-leaf">❧</span></div>
+          <div id="memoryList" class="memory-list"><div class="memory-empty">Cerita baru akan tercatat saat kamu menjelajah.</div></div>
+        </div>
+        <div class="tab-content hidden" id="inventoryTab">
+          <div class="panel-heading compact"><div><span class="eyebrow">BARANG BAWAAN</span><h2>Tas perjalanan</h2></div><span class="bag-mark">◇</span></div>
+          <div class="inventory-capacity"><span>Ruang tas</span><strong id="inventoryCapacity">0 / 24</strong></div>
+          <div class="capacity-track"><span id="capacityFill"></span></div>
+          <div id="inventoryGrid" class="inventory-grid"></div>
+          <div class="inventory-footnote">Pilih item untuk melihat kegunaannya. Bahan ramuan dapat diracik di meja apotek.</div>
+        </div>
+        <div class="tab-content hidden" id="mapTab">
+          <div class="panel-heading compact"><div><span class="eyebrow">PENUNJUK ARAH</span><h2>Peta lembah</h2></div><span class="map-mark">⌖</span></div>
+          <div class="mini-map-wrap"><canvas id="miniMap" width="260" height="220"></canvas></div>
+          <div class="map-legend">
+            <div><i class="legend-dot home"></i><span>Rumah & kebun</span></div>
+            <div><i class="legend-dot clinic"></i><span>Apotek Aster</span></div>
+            <div><i class="legend-dot shop"></i><span>Toko benih</span></div>
+            <div><i class="legend-dot player"></i><span>Posisimu</span></div>
+          </div>
+          <div class="map-note"><strong>Ingat arah angin.</strong><p>Jalan berbatu menghubungkan kebun, pusat desa, dan apotek di sisi timur.</p></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer-bar"><span>ASTER MERE <i>•</i> BUILD 0.1.0</span><span>DIBUAT UNTUK PENJELAJAH YANG PERCAYA PADA KEAJAIBAN KECIL</span><span><button id="helpButton">PANDUAN KONTROL</button><button id="resetButton">RESET GAME</button></span></footer>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <section class="game-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="Tutup">×</button>
+      <div class="modal-ornament">✦</div>
+      <span class="eyebrow" id="modalEyebrow">ASTER MERE</span>
+      <h2 id="modalTitle">Selamat datang</h2>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalActions" class="modal-actions"></div>
+    </section>
+  </div>
+
+  <script src="game.js" defer></script>
+</body>
+</html>
