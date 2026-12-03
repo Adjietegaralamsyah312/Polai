@@ -1,0 +1,4 @@
+*{box-sizing:border-box;touch-action:none;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:#14101c;color:#f2e8cf;font-family:monospace;overflow:hidden}
+#app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#error{position:absolute;left:8px;right:8px;top:8px;background:#7a1f2b;padding:8px;border-radius:4px;z-index:9}
