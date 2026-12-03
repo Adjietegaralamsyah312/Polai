@@ -1,0 +1,2 @@
+#game{image-rendering:pixelated;image-rendering:crisp-edges;background:#000;display:block}
+#hud{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;font-size:12px;opacity:.8;pointer-events:none;text-shadow:1px 1px #000}
